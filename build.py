@@ -1,5 +1,7 @@
 """Rebuild the self-contained web app and runnable Colab notebook."""
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import train
 
@@ -17,14 +19,22 @@ def cell(kind, text, index):
     return result
 
 
-def notebook():
+def notebook(report):
     source = read("train.py").split('if __name__')[0]
+    r1, r2 = report["actual"]
+    pred = report["reg"][report["regIndex"]]["pred"]
+    category = report["cls"][report["clsIndex"]]["pred"]
+    mean = (r1 + r2 + sum(pred)) / 5
     sections = [
-        ("# TDS 2026 · Personal score forecast\n**Pranay Balsana** scored 15 in each of the first two rounds. "
+        (f"# TDS 2026 · Personal score forecast\n**{report['name']}** scored {r1} in Round 1 and {r2} in Round 2. "
+         f"The current average is {(r1+r2)/2:g}. The model predicts **{pred[0]:.2f} points for Round 3** "
+         f"and a five-round average of **{mean:.2f}**. The classifier predicts **{category}**.\n\n"
+         f"The {r1-r2}-point drop exceeds the largest drop in the synthetic training set "
+         f"({report['largestDrop']} points), making these predictions especially uncertain.\n\n"
          "Run all cells in order. NumPy is the only dependency.\n\n"
-         "## 1. Synthetic data and inputs\nML-Points-TDS-26.csv contains 18 matching Round 1 and Round 2 pairs "
+         f"## 1. Synthetic data and inputs\n{report['source']} contains 18 students' first two scores "
          "and no later scores. Only the selected student's scores are included here. "
-         "The simulated starting level is uniform over the observed range. "
+         "The simulated starting level is uniform over the observed range of 0 to 100. "
          "We assume individual rates of change with mean +1.5 points per round and SD 2.5, "
          "plus independent noise with SD 8. These are assumptions. Synthetic performance does not establish real accuracy.", None),
         ("## 2. Model definitions\nFit ordinary least squares for three targets and softmax regression for three categories. "
@@ -45,15 +55,20 @@ def notebook():
         if i == len(sections)-1:
             code += "\n\nreport = fit()\nsummarize(report)"
         cells.extend([cell("markdown", title, 2*i), cell("code", code, 2*i+1)])
+        cells[-1]["execution_count"] = i+1
+    output = StringIO()
+    with redirect_stdout(output):
+        train.summarize(report)
+    cells[-1]["outputs"] = [dict(output_type="stream", name="stdout", text=output.getvalue().splitlines(True))]
     return dict(nbformat=4, nbformat_minor=5, cells=cells,
                 metadata={"kernelspec": {"display_name": "Python 3", "name": "python3", "language": "python"}})
 
 
 if __name__ == "__main__":
     report = train.fit()
+    (base / "Roundwise.ipynb").write_text(json.dumps(notebook(report), indent=1, ensure_ascii=False), encoding="utf-8")
     for item in report["reg"] + report["cls"]:
         del item["pred"]  # Browser must infer the predictions from the fitted models.
     html = read("page.html").replace("/*STYLES*/", read("style.css")).replace(
         "/*SCRIPT*/", read("app.js")).replace("/*DATA*/", json.dumps(report, allow_nan=False))
     (base / "index.html").write_text(html, encoding="utf-8")
-    (base / "Roundwise.ipynb").write_text(json.dumps(notebook(), indent=1, ensure_ascii=False), encoding="utf-8")

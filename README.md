@@ -21,7 +21,9 @@ For optional end-to-end testing, use Node.js, Playwright and Microsoft Edge. Wit
 
 ## Data and limits
 
-The only personal inputs are Pranay's scores of 15 and 15 from ML-Points-TDS-26.csv. The CSV contains no later rounds. All 4,000 five-round training, validation and test trajectories are simulated. The simulation assumes an average gain of 1.5 points per round and bounds of −25 and 100 based on the observed range. Neither assumption is a known challenge rule.
+The only personal inputs are Pranay's scores of 80 and 0 from ML-Points-TDS-26 (1).csv. The recorded average of 40 includes the zero. The CSV contains no later rounds. All 4,000 five-round training, validation and test trajectories are simulated. The simulation assumes an average gain of 1.5 points per round and bounds of 0 and 100 based on the observed range. Neither assumption is a known challenge rule.
+
+The largest Round 1 to Round 2 drop in the synthetic training set is 37 points. The actual drop of 80 points is outside this range, so the personal forecast is particularly uncertain.
 
 Select the regressor with the lowest validation RMSE and the classifier with the highest validation macro F1. The test split stays separate. Test results describe the synthetic distribution only. With different assumptions the forecast can change considerably.
 

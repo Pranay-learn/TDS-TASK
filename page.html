@@ -51,7 +51,7 @@
       <div class="row"><h2>Round breakdown</h2><div class="average">Current average <b id="current"></b></div></div>
       <div id="scores"></div>
     </article>
-    <aside><i data-icon="info"></i><p>These estimates use synthetic training data. Actual scores may differ.</p><a href="#method">How it works <i data-icon="arrow"></i></a></aside>
+    <aside><i data-icon="info"></i><p id="caution"></p><a href="#method">How it works <i data-icon="arrow"></i></a></aside>
   </section>
   <section id="models" hidden>
     <div class="page-title"><div><h1>Model comparison</h1><p>Test results for 600 synthetic students. Model selection used a separate validation set.</p></div></div>
@@ -77,10 +77,10 @@
     <div class="page-title"><div><h1>Methodology</h1><p>How the app uses two scores to estimate the next three rounds.</p></div></div>
     <article class="panel detail text">
       <h2>What we know</h2>
-      <p>Pranay Balsana scored 15 in Round 1 and 15 in Round 2. The supplied ML-Points-TDS-26.csv contains 18 students. Every student has matching first and second scores, and no one has a recorded score for Rounds 3–5. These results alone cannot tell us how scores will change.</p>
+      <p id="observed"></p>
       <h2>How we simulate five rounds</h2>
-      <p>We generate 4,000 independent synthetic students with NumPy seed 2026. Each starts at a random level from −25 to 100, the observed score range. Each has a constant rate of change drawn from a normal distribution with a mean of +1.5 points per round and a standard deviation of 2.5. Independent noise adds a standard deviation of 8 points per round. We clip to the assumed range and round to whole points.</p>
-      <p>The upward trend reflects an assumed practice effect. Two identical real scores provide no evidence of improvement. Training and test scores are synthetic, so test results cannot establish real-world accuracy.</p>
+      <p>We generate 4,000 independent synthetic students with NumPy seed 2026. Each starts at a random level from 0 to 100, the observed score range. Each has a constant rate of change drawn from a normal distribution with a mean of +1.5 points per round and a standard deviation of 2.5. Independent noise adds a standard deviation of 8 points per round. We clip to the assumed range and round to whole points.</p>
+      <p>The assumed practice effect and score limits are modeling choices. Training and test scores are synthetic, so test results cannot establish real-world accuracy. <span id="range-note"></span></p>
       <h2>What the models see</h2>
       <p>Each model receives only the mean of Rounds 1 and 2 and the change from Round 1 to Round 2. The training set determines the feature means and standard deviations. Names, ranks, total scores and later results are excluded from the inputs.</p>
       <p>Linear regression and a regression tree predict Rounds 3–5 together. We average the two recorded scores and the three unrounded estimates to get the final score. Logistic regression and a classification tree independently predict the category of the five-round average. A classifier can disagree with the category implied by a regression estimate.</p>
@@ -94,7 +94,7 @@
 </main>
 <dialog id="sim" aria-labelledby="sim-title">
   <div class="row"><h2 id="sim-title">What-if simulator</h2><button class="close" aria-label="Close simulator"><i data-icon="close"></i></button></div>
-  <p>Try future scores without changing your ML forecast. Rounds 1 and 2 stay fixed at 15 points each.</p>
+  <p id="sim-intro"></p>
   <div id="controls"></div>
   <div class="simulation" aria-live="polite">
     <div>Simulated final average<strong id="sim-avg"></strong></div>

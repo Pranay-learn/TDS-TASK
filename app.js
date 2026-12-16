@@ -23,6 +23,14 @@ const fmt = score => score.toFixed(2);
 const actual = data.actual;
 const current = avg(actual);
 const [min, max] = data.bounds;
+const drop = actual[0] - actual[1];
+const warning = drop > data.largestDrop
+  ? `Your ${drop}-point drop exceeds the largest drop in synthetic training data (${data.largestDrop} points). This forecast is especially uncertain.`
+  : "These estimates use synthetic training data. Actual scores may differ.";
+$("caution").textContent = warning;
+$("range-note").textContent = warning;
+$("observed").textContent = `${data.name} scored ${actual[0]} in Round 1 and ${actual[1]} in Round 2. The reported average of ${current} includes the zero. The updated file ${data.source} covers 18 students and contains no results for Rounds 3–5.`;
+$("sim-intro").textContent = `Try future scores without changing your ML forecast. Round 1 stays at ${actual[0]} and Round 2 stays at ${actual[1]}.`;
 
 // Inference uses the fitted parameters exported by train.py.
 function infer(model, firstTwo) {
@@ -45,6 +53,7 @@ const scores = [...actual, ...future];
 $("name").textContent = data.name;
 $("next").textContent = fmt(future[0]);
 $("delta").textContent = (future[0] >= current ? "+" : "") + fmt(future[0] - current);
+if (future[0] < current) document.querySelector(".change i").style.transform = "scaleY(-1)";
 $("final").textContent = fmt(avg(scores));
 $("class").textContent = classify(data.cls[data.clsIndex].model);
 $("current").textContent = fmt(current);
@@ -65,7 +74,7 @@ function drawChart() {
   const small = w < 425;
   const left = small ? 36 : 47, end = w - (small ? 22 : 37), bottom = h - 36;
   const step = Math.max(1, Math.ceil((Math.max(...scores) - Math.min(...scores)) / 4));
-  const base = Math.floor(Math.min(...scores) / step)*step - step;
+  const base = Math.max(min, Math.floor(Math.min(...scores) / step)*step - step);
   const count = Math.ceil((Math.max(...scores)-base)/step);
   const x = i => left + i*(end-left)/4;
   const y = s => bottom - (s-base)*(bottom-31)/(step*count);
@@ -84,7 +93,7 @@ function drawChart() {
     ${scores.map((s,i)=>`<g text-anchor="middle">
       <text x="${x(i)}" y="${h-5}">${small ? "R" : "Round "}${i+1}</text>
       <circle cx="${x(i)}" cy="${y(s)}" r="5.5" stroke="${i<2?"#0c977f":"#6745eb"}" stroke-width="3" fill="white"/>
-      <text class="value ${i<2?"real":""}" x="${x(i)}" y="${y(s)-16}">${fmt(s)}</text></g>`).join("")}
+      <text class="value ${i<2?"real":""}" x="${x(i)+(s===base?6:0)}" y="${y(s)-(s===base?32:16)}">${fmt(s)}</text></g>`).join("")}
   </svg>`;
 }
 new ResizeObserver(drawChart).observe($("chart"));
@@ -144,8 +153,10 @@ function simulate() {
   const value = total / 500;
   $("sim-avg").textContent = valid ? (total % 5 ? value.toFixed(3) : fmt(value)) : "—";
   $("sim-class").textContent = valid ? category(value) : "—";
-  $("hint").textContent = valid ? "To reach the Average category, you need 270 points across the last three rounds. With a 100-point cap, the highest final average is 66." :
-    "Enter a score from −25 to 100 with up to two decimal places for each round.";
+  const earned = actual[0] + actual[1];
+  $("hint").textContent = valid
+    ? `To reach the Average category, you need ${5*60-earned} points across the last three rounds. With a ${max}-point cap, the highest final average is ${(earned+3*max)/5}.`
+    : `Enter a score from ${min} to ${max} with up to two decimal places for each round.`;
 }
 function reset() {
   future.forEach((v,i)=>{ $("n"+i).value = $("r"+i).value = fmt(v); });

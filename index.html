@@ -66,7 +66,7 @@ button{appearance:none;cursor:pointer;border:none;background:none;font:600 15px 
 #chart{margin-top:10px;height:260px;position:relative}
 #chart svg{display:block;width:100%;height:100%;overflow:visible}
 #chart text{font:13px "Segoe UI",system-ui,sans-serif;fill:var(--muted)}
-#chart .value{font-size:14px;font-weight:650;fill:#5136cc}
+#chart .value{font-size:14px;font-weight:650;fill:#5136cc;paint-order:stroke;stroke:white;stroke-width:3px}
 #chart .real{fill:#087c68}
 .rounds{margin-top:22px;padding-bottom:29px}
 .average{font-size:14px;color:var(--muted)}
@@ -82,7 +82,7 @@ button{appearance:none;cursor:pointer;border:none;background:none;font:600 15px 
 .actual .status{background:#e4f7f1;color:#087b66}
 .actual .status:before{background:var(--teal)}
 aside{gap:10px;margin:21px 1px 0;font-size:14px;color:var(--muted)}
-aside a,.text a{gap:5px;width:fit-content}
+aside a,.text a{gap:5px;width:fit-content;flex:none}
 aside a i svg,.text a i svg{width:15px}
 footer{margin:40px 0 24px;border-top:1px solid var(--line);padding-top:19px;color:var(--muted);font-size:13px}
 footer span:first-child{font-weight:650;letter-spacing:-.25px}
@@ -207,7 +207,7 @@ dialog{padding:19px}.simulation{gap:7%;font-size:13px}.reset{font-size:14px}
       <div class="row"><h2>Round breakdown</h2><div class="average">Current average <b id="current"></b></div></div>
       <div id="scores"></div>
     </article>
-    <aside><i data-icon="info"></i><p>These estimates use synthetic training data. Actual scores may differ.</p><a href="#method">How it works <i data-icon="arrow"></i></a></aside>
+    <aside><i data-icon="info"></i><p id="caution"></p><a href="#method">How it works <i data-icon="arrow"></i></a></aside>
   </section>
   <section id="models" hidden>
     <div class="page-title"><div><h1>Model comparison</h1><p>Test results for 600 synthetic students. Model selection used a separate validation set.</p></div></div>
@@ -233,10 +233,10 @@ dialog{padding:19px}.simulation{gap:7%;font-size:13px}.reset{font-size:14px}
     <div class="page-title"><div><h1>Methodology</h1><p>How the app uses two scores to estimate the next three rounds.</p></div></div>
     <article class="panel detail text">
       <h2>What we know</h2>
-      <p>Pranay Balsana scored 15 in Round 1 and 15 in Round 2. The supplied ML-Points-TDS-26.csv contains 18 students. Every student has matching first and second scores, and no one has a recorded score for Rounds 3–5. These results alone cannot tell us how scores will change.</p>
+      <p id="observed"></p>
       <h2>How we simulate five rounds</h2>
-      <p>We generate 4,000 independent synthetic students with NumPy seed 2026. Each starts at a random level from −25 to 100, the observed score range. Each has a constant rate of change drawn from a normal distribution with a mean of +1.5 points per round and a standard deviation of 2.5. Independent noise adds a standard deviation of 8 points per round. We clip to the assumed range and round to whole points.</p>
-      <p>The upward trend reflects an assumed practice effect. Two identical real scores provide no evidence of improvement. Training and test scores are synthetic, so test results cannot establish real-world accuracy.</p>
+      <p>We generate 4,000 independent synthetic students with NumPy seed 2026. Each starts at a random level from 0 to 100, the observed score range. Each has a constant rate of change drawn from a normal distribution with a mean of +1.5 points per round and a standard deviation of 2.5. Independent noise adds a standard deviation of 8 points per round. We clip to the assumed range and round to whole points.</p>
+      <p>The assumed practice effect and score limits are modeling choices. Training and test scores are synthetic, so test results cannot establish real-world accuracy. <span id="range-note"></span></p>
       <h2>What the models see</h2>
       <p>Each model receives only the mean of Rounds 1 and 2 and the change from Round 1 to Round 2. The training set determines the feature means and standard deviations. Names, ranks, total scores and later results are excluded from the inputs.</p>
       <p>Linear regression and a regression tree predict Rounds 3–5 together. We average the two recorded scores and the three unrounded estimates to get the final score. Logistic regression and a classification tree independently predict the category of the five-round average. A classifier can disagree with the category implied by a regression estimate.</p>
@@ -250,7 +250,7 @@ dialog{padding:19px}.simulation{gap:7%;font-size:13px}.reset{font-size:14px}
 </main>
 <dialog id="sim" aria-labelledby="sim-title">
   <div class="row"><h2 id="sim-title">What-if simulator</h2><button class="close" aria-label="Close simulator"><i data-icon="close"></i></button></div>
-  <p>Try future scores without changing your ML forecast. Rounds 1 and 2 stay fixed at 15 points each.</p>
+  <p id="sim-intro"></p>
   <div id="controls"></div>
   <div class="simulation" aria-live="polite">
     <div>Simulated final average<strong id="sim-avg"></strong></div>
@@ -259,7 +259,7 @@ dialog{padding:19px}.simulation{gap:7%;font-size:13px}.reset{font-size:14px}
   <p id="hint"></p>
   <div class="row"><button class="reset" id="reset"><i data-icon="reset"></i>Reset to forecast</button><button class="primary" id="done">Done</button></div>
 </dialog>
-<script>const data = {"center": [38.52625, 1.4732142857142858], "scale": [36.20401921563504, 11.140979552205131], "reg": [{"name": "Linear regression", "model": [[40.85178571428572, 42.15285714285715, 43.513214285714305], [34.94877933811768, 34.55449955337329, 34.36931943122042], [0.8879741740285081, 1.2952651667856665, 1.7679070845679214]], "val": 11.143130902011507, "metrics": [9.21228769492592, 133.6388324630519, 11.560226315390711, 0.896628881383775]}, {"name": "Decision tree", "model": {"col": 0, "cut": -0.11811533892218407, "left": {"col": 0, "cut": -0.946752618703657, "left": {"col": 0, "cut": -1.3334500159350111, "left": {"col": 0, "cut": -1.5682305785397619, "left": {"col": 0, "cut": -1.6925261705069827, "left": [-15.51063829787234, -18.21276595744681, -16.19148936170213], "right": [-15.898876404494382, -13.303370786516854, -11.887640449438202]}, "right": {"col": 1, "cut": -0.35663060569282423, "left": [-14.455882352941176, -11.691176470588236, -10.794117647058824], "right": [-7.776859504132231, -8.330578512396695, -5.578512396694215]}}, "right": {"col": 0, "cut": -1.0986694533302606, "left": {"col": 1, "cut": -0.35663060569282423, "left": [-3.4464285714285716, -2.9107142857142856, -0.8035714285714286], "right": [-1.413533834586466, 1.112781954887218, 2.3909774436090228]}, "right": {"col": 0, "cut": -1.015805725352113, "left": [1.8113207547169812, 6.867924528301887, 7.679245283018868], "right": [6.177777777777778, 8.777777777777779, 6.177777777777778]}}}, "right": {"col": 0, "cut": -0.5048127361535382, "left": {"col": 0, "cut": -0.8362676480661273, "left": {"col": 1, "cut": 0.1819216797579126, "left": [11.296296296296296, 9.851851851851851, 13.037037037037036], "right": [8.02, 12.04, 11.54]}, "right": {"col": 0, "cut": -0.684350813439524, "left": [14.614285714285714, 16.635714285714286, 18.178571428571427], "right": [18.36111111111111, 19.895833333333332, 21.194444444444443]}}, "right": {"col": 0, "cut": -0.24241093088940502, "left": {"col": 0, "cut": -0.33908528019724354, "left": [24.341666666666665, 27.775, 30.575], "right": [31.204545454545453, 31.03409090909091, 30.852272727272727]}, "right": {"col": 0, "cut": -0.17335782424094892, "left": [32.6, 34.42, 37.02], "right": [36.1063829787234, 37.340425531914896, 39.38297872340426]}}}}, "right": {"col": 0, "cut": 0.779575047507745, "left": {"col": 0, "cut": 0.4343095142654646, "left": {"col": 0, "cut": 0.14428646634194908, "left": {"col": 0, "cut": -0.021440989614345544, "left": [39.375, 41.44444444444444, 43.77777777777778], "right": [43.18852459016394, 44.51639344262295, 44.51639344262295]}, "right": {"col": 1, "cut": 0.451197822483281, "left": [50.4671052631579, 51.74342105263158, 50.9671052631579], "right": [53.05882352941177, 56.752941176470586, 58.741176470588236]}}, "right": {"col": 0, "cut": 0.5447944849029944, "left": {"col": 0, "cut": 0.48955199958422946, "left": [54.95744680851064, 57.170212765957444, 59.91489361702128], "right": [58.83720930232558, 61.348837209302324, 62.116279069767444]}, "right": {"col": 0, "cut": 0.7105219408592889, "left": [62.37748344370861, 63.80132450331126, 66.8476821192053], "right": [67.98181818181818, 67.8, 68.0]}}}, "right": {"col": 0, "cut": 1.1248405807500255, "left": {"col": 0, "cut": 0.9176812608046572, "left": {"col": 1, "cut": 0.13704232263701785, "left": [70.58064516129032, 71.58064516129032, 76.87096774193549], "right": [72.35714285714286, 70.375, 74.01785714285714]}, "right": {"col": 1, "cut": 0.5409565367250705, "left": [76.77777777777777, 75.80555555555556, 79.52777777777777], "right": [81.88, 82.14, 83.58]}}, "right": {"col": 0, "cut": 1.3596211433547762, "left": {"col": 1, "cut": 0.8102326794504389, "left": [84.97945205479452, 85.67808219178082, 84.68493150684931], "right": [86.66, 89.22, 90.82]}, "right": {"col": 0, "cut": 1.4977273566516884, "left": [90.89256198347107, 92.1900826446281, 92.07438016528926], "right": [95.18285714285715, 95.25142857142858, 95.85142857142857]}}}}}, "val": 11.342487676777711, "metrics": [9.538500528754396, 140.59405985278028, 11.857236602715671, 0.8912382912705056]}], "cls": [{"name": "Logistic regression", "model": [[5.732659426662852, 1.2979664130440494, -7.030625839706896], [-7.983973981773814, 0.10529463892619932, 7.878679342847596], [-0.18615429835981498, -0.02855280235464102, 0.21470710071445584]], "val": 0.8963543649847203, "metrics": [0.935, 0.8988932886587472, 0.896414272845561, 0.8974147705212309], "matrix": [[390, 10, 0], [12, 81, 10], [0, 7, 90]]}, {"name": "Decision tree", "model": {"col": 0, "cut": 0.5447944849029944, "left": {"col": 0, "cut": 0.4343095142654646, "left": {"col": 0, "cut": 0.2547714369794788, "left": {"col": 0, "cut": 0.21333957299040512, "left": [1.0, 0.0, 0.0], "right": [0.9772727272727273, 0.022727272727272728, 0.0]}, "right": {"col": 1, "cut": 0.0024042512743336387, "left": [0.9090909090909091, 0.09090909090909091, 0.0], "right": [0.8125, 0.1875, 0.0]}}, "right": {"col": 0, "cut": 0.48955199958422946, "left": [0.7659574468085106, 0.23404255319148937, 0.0], "right": [0.5348837209302325, 0.46511627906976744, 0.0]}}, "right": {"col": 0, "cut": 1.0695980954312607, "left": {"col": 0, "cut": 0.7105219408592889, "left": {"col": 1, "cut": -0.26687189145103474, "left": [0.4791666666666667, 0.5208333333333334, 0.0], "right": {"col": 0, "cut": 0.6276582128811417, "left": [0.3148148148148148, 0.6851851851851852, 0.0], "right": [0.20408163265306123, 0.7959183673469388, 0.0]}}, "right": {"col": 0, "cut": 0.9729237461234221, "left": {"col": 0, "cut": 0.7933856688374363, "left": [0.11940298507462686, 0.8805970149253731, 0.0], "right": [0.006711409395973154, 0.9060402684563759, 0.087248322147651]}, "right": [0.0, 0.6268656716417911, 0.373134328358209]}}, "right": {"col": 0, "cut": 1.2491361727172463, "left": {"col": 1, "cut": 0.1819216797579126, "left": {"col": 1, "cut": -0.5361480341764031, "left": [0.0, 0.45, 0.55], "right": [0.0, 0.3333333333333333, 0.6666666666666666]}, "right": [0.0, 0.21212121212121213, 0.7878787878787878]}, "right": {"col": 0, "cut": 1.3734317646844674, "left": {"col": 1, "cut": 0.0024042512743336387, "left": [0.0, 0.11320754716981132, 0.8867924528301887], "right": [0.0, 0.017857142857142856, 0.9821428571428571]}, "right": {"col": 1, "cut": -0.7156654626599821, "left": [0.0, 0.021739130434782608, 0.9782608695652174], "right": [0.0, 0.0, 1.0]}}}}}, "val": 0.8847751547404853, "metrics": [0.94, 0.9082495878453826, 0.9013171854669203, 0.9044972416827427], "matrix": [[392, 8, 0], [12, 82, 9], [0, 7, 90]]}], "regIndex": 0, "clsIndex": 0, "name": "Pranay Balsana", "actual": [15, 15], "bounds": [-25, 100]};</script>
+<script>const data = {"center": [50.95178571428571, 1.4607142857142856], "scale": [28.997835455373895, 11.035942554273484], "reg": [{"name": "Linear regression", "model": [[53.22035714285717, 54.49678571428572, 55.80500000000002], [27.55433439508247, 27.137482916536353, 26.888966708963473], [0.8735439668304774, 1.2741771636172163, 1.7477185880137986]], "val": 10.930457825638294, "metrics": [9.049248918024238, 129.05148988249613, 11.360083181143356, 0.8475047850854324]}, {"name": "Decision tree", "model": {"col": 0, "cut": -0.11041464523147212, "left": {"col": 0, "cut": -0.9380626273346434, "left": {"col": 0, "cut": -1.300158619504781, "left": {"col": 0, "cut": -1.541555947618206, "left": {"col": 0, "cut": -1.7139826105563665, "left": [7.85, 5.225, 7.45], "right": [9.46031746031746, 11.412698412698413, 12.61111111111111]}, "right": {"col": 1, "cut": -0.44950526530181434, "left": [10.262295081967213, 12.163934426229508, 13.508196721311476], "right": [16.22222222222222, 16.00793650793651, 18.753968253968253]}}, "right": {"col": 0, "cut": -1.058761291391356, "left": {"col": 1, "cut": 0.2753988342489878, "left": [18.477064220183486, 20.477064220183486, 22.146788990825687], "right": [20.894736842105264, 24.17105263157895, 25.605263157894736]}, "right": {"col": 1, "cut": 0.003559796917436981, "left": [24.29787234042553, 29.659574468085108, 27.659574468085108], "right": [25.317073170731707, 27.097560975609756, 27.585365853658537]}}}, "right": {"col": 0, "cut": -0.5069959699892417, "left": {"col": 0, "cut": -0.7656359643964827, "left": {"col": 1, "cut": -0.44950526530181434, "left": [31.86046511627907, 30.88372093023256, 35.48837209302326], "right": [29.416666666666668, 31.885416666666668, 31.958333333333332]}, "right": {"col": 1, "cut": 0.2753988342489878, "left": [33.06206896551724, 34.43448275862069, 35.19310344827586], "right": [35.9080459770115, 37.32183908045977, 39.827586206896555]}}, "right": {"col": 0, "cut": -0.2311133092881846, "left": {"col": 0, "cut": -0.36905463963871316, "left": [39.127272727272725, 43.0, 45.69090909090909], "right": [45.57575757575758, 46.05050505050505, 47.08080808080808]}, "right": {"col": 0, "cut": -0.1793853104067364, "left": [47.625, 50.95, 49.55], "right": [49.87323943661972, 50.04225352112676, 53.32394366197183]}}}}, "right": {"col": 0, "cut": 0.8034466683407795, "left": {"col": 0, "cut": 0.45859334246445815, "left": {"col": 0, "cut": 0.1482253491757689, "left": {"col": 1, "cut": 0.7284638964682392, "left": [53.314516129032256, 54.66935483870968, 55.443548387096776], "right": [55.592592592592595, 58.24074074074074, 59.94444444444444]}, "right": {"col": 1, "cut": 0.003559796917436981, "left": [60.77857142857143, 61.93571428571428, 61.042857142857144], "right": [62.6890756302521, 65.52941176470588, 67.34453781512605]}}, "right": {"col": 0, "cut": 0.5103213413459063, "left": [67.04347826086956, 67.32608695652173, 67.67391304347827], "right": {"col": 1, "cut": 0.4566248591366884, "left": [70.09333333333333, 71.7, 72.71333333333334], "right": [72.37362637362638, 74.06593406593407, 78.47252747252747]}}}, "right": {"col": 0, "cut": 1.2172706593923652, "left": {"col": 0, "cut": 1.0103586638665725, "left": {"col": 1, "cut": 0.09417280936128725, "left": [77.52222222222223, 78.06666666666666, 82.78888888888889], "right": [81.70786516853933, 79.69662921348315, 83.30337078651685]}, "right": {"col": 1, "cut": 0.6378508840243889, "left": [85.65486725663717, 85.06194690265487, 85.90265486725664], "right": [86.61363636363636, 88.97727272727273, 90.0]}}, "right": {"col": 0, "cut": 1.3379693234490777, "left": {"col": 1, "cut": 0.6378508840243889, "left": [87.98611111111111, 88.77777777777777, 87.43055555555556], "right": [90.1219512195122, 92.07317073170732, 91.6829268292683]}, "right": {"col": 0, "cut": 1.5103959863872383, "left": [92.31788079470199, 93.05298013245033, 93.27814569536424], "right": [95.66037735849056, 95.93081761006289, 96.0251572327044]}}}}}, "val": 11.114045233637528, "metrics": [9.304368947044098, 134.51705364941344, 11.598148716472531, 0.841059951496456]}], "cls": [{"name": "Logistic regression", "model": [[3.730104500800784, 1.8516783952542644, -5.581782896055078], [-7.9530394054239295, -0.01796648703690977, 7.971005892460828], [-0.3034427240020485, 0.05439213582247983, 0.24905058817956816]], "val": 0.8879178481945881, "metrics": [0.89, 0.8611659984904936, 0.8571478659413124, 0.8590616934311273], "matrix": [[325, 16, 0], [18, 104, 14], [0, 18, 105]]}, {"name": "Decision tree", "model": {"col": 0, "cut": 0.1999533480572171, "left": {"col": 0, "cut": 0.07925468400050464, "left": {"col": 0, "cut": -0.09317197893765605, "left": {"col": 0, "cut": -0.1966279767005525, "left": [1.0, 0.0, 0.0], "right": {"col": 0, "cut": -0.14489997781910424, "left": [0.9361702127659575, 0.06382978723404255, 0.0], "right": [0.9791666666666666, 0.020833333333333332, 0.0]}}, "right": {"col": 1, "cut": -0.44950526530181434, "left": [0.8536585365853658, 0.14634146341463414, 0.0], "right": [0.9, 0.1, 0.0]}}, "right": {"col": 1, "cut": -0.08705321552641329, "left": [0.75, 0.25, 0.0], "right": [0.6065573770491803, 0.39344262295081966, 0.0]}}, "right": {"col": 0, "cut": 0.9758733312789403, "left": {"col": 0, "cut": 0.7862040020469634, "left": {"col": 0, "cut": 0.424108009876826, "left": {"col": 1, "cut": -0.9025703275210657, "left": [0.5952380952380952, 0.40476190476190477, 0.0], "right": [0.3049645390070922, 0.6950354609929078, 0.0]}, "right": {"col": 0, "cut": 0.5275640076397224, "left": [0.1375, 0.8625, 0.0], "right": [0.018604651162790697, 0.9162790697674419, 0.06511627906976744]}}, "right": {"col": 0, "cut": 0.8379320009284117, "left": [0.0, 0.7073170731707317, 0.2926829268292683], "right": {"col": 0, "cut": 0.8896599998098599, "left": [0.0, 0.6065573770491803, 0.39344262295081966], "right": [0.0, 0.5303030303030303, 0.4696969696969697]}}}, "right": {"col": 0, "cut": 1.1482999942171008, "left": {"col": 1, "cut": 0.4566248591366884, "left": {"col": 0, "cut": 1.0620866627480205, "left": [0.0, 0.26666666666666666, 0.7333333333333333], "right": [0.0, 0.32558139534883723, 0.6744186046511628]}, "right": [0.0, 0.1951219512195122, 0.8048780487804879]}, "right": {"col": 0, "cut": 1.2345133256861813, "left": [0.0, 0.1, 0.9], "right": {"col": 1, "cut": -0.7213443026333652, "left": [0.0, 0.014084507042253521, 0.9859154929577465], "right": [0.0, 0.0, 1.0]}}}}}, "val": 0.8650805221068256, "metrics": [0.8866666666666667, 0.8596591204234963, 0.8546747383119855, 0.8566343839588622], "matrix": [[323, 18, 0], [18, 106, 12], [0, 20, 103]]}], "source": "ML-Points-TDS-26 (1).csv", "largestDrop": 37, "regIndex": 0, "clsIndex": 0, "name": "Pranay Balsana", "actual": [80, 0], "bounds": [0, 100]};</script>
 <script>"use strict";
 const $ = id => document.getElementById(id);
 const icons = {
@@ -285,6 +285,14 @@ const fmt = score => score.toFixed(2);
 const actual = data.actual;
 const current = avg(actual);
 const [min, max] = data.bounds;
+const drop = actual[0] - actual[1];
+const warning = drop > data.largestDrop
+  ? `Your ${drop}-point drop exceeds the largest drop in synthetic training data (${data.largestDrop} points). This forecast is especially uncertain.`
+  : "These estimates use synthetic training data. Actual scores may differ.";
+$("caution").textContent = warning;
+$("range-note").textContent = warning;
+$("observed").textContent = `${data.name} scored ${actual[0]} in Round 1 and ${actual[1]} in Round 2. The reported average of ${current} includes the zero. The updated file ${data.source} covers 18 students and contains no results for Rounds 3–5.`;
+$("sim-intro").textContent = `Try future scores without changing your ML forecast. Round 1 stays at ${actual[0]} and Round 2 stays at ${actual[1]}.`;
 
 // Inference uses the fitted parameters exported by train.py.
 function infer(model, firstTwo) {
@@ -307,6 +315,7 @@ const scores = [...actual, ...future];
 $("name").textContent = data.name;
 $("next").textContent = fmt(future[0]);
 $("delta").textContent = (future[0] >= current ? "+" : "") + fmt(future[0] - current);
+if (future[0] < current) document.querySelector(".change i").style.transform = "scaleY(-1)";
 $("final").textContent = fmt(avg(scores));
 $("class").textContent = classify(data.cls[data.clsIndex].model);
 $("current").textContent = fmt(current);
@@ -327,7 +336,7 @@ function drawChart() {
   const small = w < 425;
   const left = small ? 36 : 47, end = w - (small ? 22 : 37), bottom = h - 36;
   const step = Math.max(1, Math.ceil((Math.max(...scores) - Math.min(...scores)) / 4));
-  const base = Math.floor(Math.min(...scores) / step)*step - step;
+  const base = Math.max(min, Math.floor(Math.min(...scores) / step)*step - step);
   const count = Math.ceil((Math.max(...scores)-base)/step);
   const x = i => left + i*(end-left)/4;
   const y = s => bottom - (s-base)*(bottom-31)/(step*count);
@@ -346,7 +355,7 @@ function drawChart() {
     ${scores.map((s,i)=>`<g text-anchor="middle">
       <text x="${x(i)}" y="${h-5}">${small ? "R" : "Round "}${i+1}</text>
       <circle cx="${x(i)}" cy="${y(s)}" r="5.5" stroke="${i<2?"#0c977f":"#6745eb"}" stroke-width="3" fill="white"/>
-      <text class="value ${i<2?"real":""}" x="${x(i)}" y="${y(s)-16}">${fmt(s)}</text></g>`).join("")}
+      <text class="value ${i<2?"real":""}" x="${x(i)+(s===base?6:0)}" y="${y(s)-(s===base?32:16)}">${fmt(s)}</text></g>`).join("")}
   </svg>`;
 }
 new ResizeObserver(drawChart).observe($("chart"));
@@ -406,8 +415,10 @@ function simulate() {
   const value = total / 500;
   $("sim-avg").textContent = valid ? (total % 5 ? value.toFixed(3) : fmt(value)) : "—";
   $("sim-class").textContent = valid ? category(value) : "—";
-  $("hint").textContent = valid ? "To reach the Average category, you need 270 points across the last three rounds. With a 100-point cap, the highest final average is 66." :
-    "Enter a score from −25 to 100 with up to two decimal places for each round.";
+  const earned = actual[0] + actual[1];
+  $("hint").textContent = valid
+    ? `To reach the Average category, you need ${5*60-earned} points across the last three rounds. With a ${max}-point cap, the highest final average is ${(earned+3*max)/5}.`
+    : `Enter a score from ${min} to ${max} with up to two decimal places for each round.`;
 }
 function reset() {
   future.forEach((v,i)=>{ $("n"+i).value = $("r"+i).value = fmt(v); });

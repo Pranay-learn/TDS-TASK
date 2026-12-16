@@ -4,8 +4,14 @@ import train
 
 
 class ModelTests(unittest.TestCase):
+    def test_updated_scores(self):
+        self.assertEqual(train.ACTUAL, [80, 0])
+        self.assertEqual(train.BOUNDS, (0, 100))
+        self.assertEqual(np.mean(train.ACTUAL), 40)
+        np.testing.assert_array_equal(train.features(np.array([train.ACTUAL])), [[40, -80]])
+
     def test_boundaries(self):
-        values = np.array([-25, 59.99, 60, 79.99, 80, 100])
+        values = np.array([0, 59.99, 60, 79.99, 80, 100])
         np.testing.assert_array_equal(train.category(values), [0, 0, 1, 1, 2, 2])
 
     def test_regression_metrics(self):

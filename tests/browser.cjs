@@ -24,21 +24,28 @@ fs.mkdirSync("tmp",{recursive:true});
       ref.reg[j].pred.forEach((v,i)=>assert.ok(Math.abs(predictions[0][j][i]-v)<1e-9));
       assert.equal(predictions[1][j],ref.cls[j].pred);
     }
-    for(const [id,value] of Object.entries({name:"Pranay Balsana",next:"18.02",current:"15.00",final:"17.70",class:"Low"}))
+    assert.deepEqual(ref.actual,[80,0]);
+    assert.deepEqual(await page.locator(".actual strong").allTextContents(),["80.00 pts","0.00 pts"]);
+    assert.match(await page.innerText("#caution"),/80-point drop.*37 points/);
+    for(const [id,value] of Object.entries({name:"Pranay Balsana",next:"36.37",current:"40.00",final:"36.79",class:"Low",delta:"-3.63"}))
       assert.equal(await page.innerText("#"+id),value);
     const original=await page.innerText("#overview");
     await page.click("#simulate");
     await snap("sim");
-    for (const [v,answer,category] of [[100,"66.00","Average"],[90,"60.00","Average"],[89,"59.40","Low"],[-25,"-9.00","Low"],[101,"—","—"]]){
+    assert.match(await page.innerText("#hint"),/220 points.*76/);
+    for (const [v,answer,category] of [[100,"76.00","Average"],[74,"60.40","Average"],[73,"59.80","Low"],[0,"16.00","Low"],[-1,"—","—"],[101,"—","—"]]){
       for (let i=0;i<3;i++) await page.fill("#n"+i,String(v));
       assert.equal(await page.innerText("#sim-avg"),answer);
       assert.equal(await page.innerText("#sim-class"),category);
     }
-    await page.fill("#n0","89.99");await page.fill("#n1","90");await page.fill("#n2","90");
+    await page.fill("#n0","80");await page.fill("#n1","70");await page.fill("#n2","70");
+    assert.equal(await page.innerText("#sim-avg"),"60.00");
+    assert.equal(await page.innerText("#sim-class"),"Average");
+    await page.fill("#n0","79.99");
     assert.equal(await page.innerText("#sim-avg"),"59.998");
     assert.equal(await page.innerText("#sim-class"),"Low");
     await page.click("#reset");
-    assert.equal(await page.innerText("#sim-avg"),"17.70");
+    assert.equal(await page.innerText("#sim-avg"),"36.792");
     await page.press("#r0","End");assert.equal(await page.inputValue("#n0"),"100.00");
     await page.click("#done");
     assert.equal(await page.innerText("#overview"),original);

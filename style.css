@@ -59,7 +59,7 @@ button{appearance:none;cursor:pointer;border:none;background:none;font:600 15px 
 #chart{margin-top:10px;height:260px;position:relative}
 #chart svg{display:block;width:100%;height:100%;overflow:visible}
 #chart text{font:13px "Segoe UI",system-ui,sans-serif;fill:var(--muted)}
-#chart .value{font-size:14px;font-weight:650;fill:#5136cc}
+#chart .value{font-size:14px;font-weight:650;fill:#5136cc;paint-order:stroke;stroke:white;stroke-width:3px}
 #chart .real{fill:#087c68}
 .rounds{margin-top:22px;padding-bottom:29px}
 .average{font-size:14px;color:var(--muted)}
@@ -75,7 +75,7 @@ button{appearance:none;cursor:pointer;border:none;background:none;font:600 15px 
 .actual .status{background:#e4f7f1;color:#087b66}
 .actual .status:before{background:var(--teal)}
 aside{gap:10px;margin:21px 1px 0;font-size:14px;color:var(--muted)}
-aside a,.text a{gap:5px;width:fit-content}
+aside a,.text a{gap:5px;width:fit-content;flex:none}
 aside a i svg,.text a i svg{width:15px}
 footer{margin:40px 0 24px;border-top:1px solid var(--line);padding-top:19px;color:var(--muted);font-size:13px}
 footer span:first-child{font-weight:650;letter-spacing:-.25px}

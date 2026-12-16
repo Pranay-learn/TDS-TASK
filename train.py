@@ -2,9 +2,10 @@
 import numpy as np
 
 NAME = "Pranay Balsana"
-ACTUAL = [15, 15]
+SOURCE = "ML-Points-TDS-26 (1).csv"
+ACTUAL = [80, 0]  # The CSV reports an average of 40, confirming the zero counts.
 LABELS = ["Low", "Average", "High"]
-BOUNDS = (-25, 100)  # Observed CSV range, assumed here for simulation.
+BOUNDS = (0, 100)  # Observed CSV range, assumed here for simulation.
 
 
 def category(average):
@@ -135,6 +136,7 @@ def fit():
         item["metrics"], item["matrix"] = cls_metrics(classes[test], p)
         item["pred"] = LABELS[predict(item["model"], person)[0].argmax()]
     return dict(center=center.tolist(), scale=scale.tolist(), reg=reg, cls=cls,
+                source=SOURCE, largestDrop=int(-raw[train, 1].min()),
                 regIndex=ri, clsIndex=ci, name=NAME, actual=ACTUAL, bounds=BOUNDS)
 
 
@@ -149,9 +151,13 @@ def summarize(report):
                 print(np.array(item["matrix"]))
     pred = report["reg"][report["regIndex"]]["pred"]
     print("\n", report["name"], report["actual"])
-    print("Rounds 3–5:", np.round(pred, 2))
-    print("Five-round average:", round(np.mean(report["actual"] + pred), 2))
-    print("Classifier:", report["cls"][report["clsIndex"]]["pred"])
+    print("Current average", np.mean(report["actual"]))
+    print("Rounds 3–5", np.round(pred, 2))
+    print("Five-round average", round(np.mean(report["actual"] + pred), 2))
+    print("Predicted category", report["cls"][report["clsIndex"]]["pred"])
+    drop = report["actual"][0] - report["actual"][1]
+    if drop > report["largestDrop"]:
+        print(f"The {drop}-point drop exceeds the largest training drop of {report['largestDrop']} points.")
 
 
 if __name__ == "__main__":
