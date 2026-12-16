@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#553cda">
+  <title>Roundwise · Pranay Balsana</title>
+  <style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#overview" aria-label="Roundwise home">
+      <svg width="37" height="37" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#6045ed"/>
+      <path d="M8 26.5 13 17h5l-5 9.5zm8 0L24.5 10H30l-8.5 16.5z" fill="white"/><circle cx="28.5" cy="24.2" r="2.65" fill="#cfc4ff"/></svg>
+      Roundwise
+    </a>
+    <nav aria-label="Main">
+      <a href="#overview" data-route="overview"><i data-icon="grid"></i>Overview</a>
+      <a href="#models" data-route="models"><i data-icon="bars"></i>Models</a>
+      <a href="#method" data-route="method"><i data-icon="book"></i>Methodology</a>
+    </nav>
+    <div class="person"><span class="avatar">PB</span><span id="name"></span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="overview">
+    <div class="page-title">
+      <div><h1>Score overview</h1><div class="subtitle">TDS 2026 <span class="sep">/</span> 2 of 5 rounds complete <span class="steps" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span></div></div>
+      <button class="primary" id="simulate"><i data-icon="sliders"></i>What-if simulator</button>
+    </div>
+    <div class="dashboard">
+      <article class="hero">
+        <svg viewBox="0 0 420 330" id="wave" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <h2><i data-icon="spark"></i>Round 3 prediction</h2>
+        <div class="big"><strong id="next"></strong><span>pts</span></div>
+        <div class="change"><span><i data-icon="trend"></i><b id="delta"></b></span> vs. current average</div>
+        <div class="hero-bottom">
+          <div>Final average<strong id="final"></strong></div>
+          <div>Performance<strong><span id="class"></span></strong></div>
+        </div>
+      </article>
+      <article class="panel trend">
+        <div class="row"><h2>Score trend</h2>
+          <div class="legend"><span>Actual</span><span>Predicted</span></div>
+        </div>
+        <div id="chart"></div>
+      </article>
+    </div>
+    <article class="panel rounds">
+      <div class="row"><h2>Round breakdown</h2><div class="average">Current average <b id="current"></b></div></div>
+      <div id="scores"></div>
+    </article>
+    <aside><i data-icon="info"></i><p>These estimates use synthetic training data. Actual scores may differ.</p><a href="#method">How it works <i data-icon="arrow"></i></a></aside>
+  </section>
+  <section id="models" hidden>
+    <div class="page-title"><div><h1>Model comparison</h1><p>Test results for 600 synthetic students. Model selection used a separate validation set.</p></div></div>
+    <article class="panel detail">
+      <h2>Regression</h2>
+      <p id="reg-note"></p>
+      <div class="scroll" id="reg-table"></div>
+      <div id="reg-bars" class="bar-chart"></div>
+      <p class="footnote">Lower errors and higher R² indicate a better fit. We pool errors across Rounds 3–5 and average the R² values calculated for each round.</p>
+    </article>
+    <article class="panel detail">
+      <h2>Classification</h2>
+      <p id="cls-note"></p>
+      <div class="scroll" id="cls-table"></div>
+      <div id="cls-bars" class="bar-chart"></div>
+      <p class="footnote">Higher values are better. Precision, recall and F1 give equal weight to each performance category.</p>
+      <h3>Confusion matrices</h3>
+      <p>Rows show actual categories. Columns show predictions. Each diagonal cell counts correct classifications.</p>
+      <div id="matrices"></div>
+    </article>
+  </section>
+  <section id="method" hidden>
+    <div class="page-title"><div><h1>Methodology</h1><p>How the app uses two scores to estimate the next three rounds.</p></div></div>
+    <article class="panel detail text">
+      <h2>What we know</h2>
+      <p>Pranay Balsana scored 15 in Round 1 and 15 in Round 2. The supplied ML-Points-TDS-26.csv contains 18 students. Every student has matching first and second scores, and no one has a recorded score for Rounds 3–5. These results alone cannot tell us how scores will change.</p>
+      <h2>How we simulate five rounds</h2>
+      <p>We generate 4,000 independent synthetic students with NumPy seed 2026. Each starts at a random level from −25 to 100, the observed score range. Each has a constant rate of change drawn from a normal distribution with a mean of +1.5 points per round and a standard deviation of 2.5. Independent noise adds a standard deviation of 8 points per round. We clip to the assumed range and round to whole points.</p>
+      <p>The upward trend reflects an assumed practice effect. Two identical real scores provide no evidence of improvement. Training and test scores are synthetic, so test results cannot establish real-world accuracy.</p>
+      <h2>What the models see</h2>
+      <p>Each model receives only the mean of Rounds 1 and 2 and the change from Round 1 to Round 2. The training set determines the feature means and standard deviations. Names, ranks, total scores and later results are excluded from the inputs.</p>
+      <p>Linear regression and a regression tree predict Rounds 3–5 together. We average the two recorded scores and the three unrounded estimates to get the final score. Logistic regression and a classification tree independently predict the category of the five-round average. A classifier can disagree with the category implied by a regression estimate.</p>
+      <div class="bands"><div><b>Low</b>Below 60</div><div><b>Average</b>60 to below 80</div><div><b>High</b>80 and above</div></div>
+      <h2>How we evaluate the models</h2>
+      <p>Each student appears in one split only. We fit on 2,800 students and select the lowest regression RMSE and highest classification macro F1 on 600 validation students. We report all four models on the remaining 600 test students. The app runs the selected models locally in your browser.</p>
+      <a href="#models">See model comparison <i data-icon="arrow"></i></a>
+    </article>
+  </section>
+  <footer><span>Roundwise</span><span>TDS 2026 &nbsp;·&nbsp; Round 3 challenge</span></footer>
+</main>
+<dialog id="sim" aria-labelledby="sim-title">
+  <div class="row"><h2 id="sim-title">What-if simulator</h2><button class="close" aria-label="Close simulator"><i data-icon="close"></i></button></div>
+  <p>Try future scores without changing your ML forecast. Rounds 1 and 2 stay fixed at 15 points each.</p>
+  <div id="controls"></div>
+  <div class="simulation" aria-live="polite">
+    <div>Simulated final average<strong id="sim-avg"></strong></div>
+    <div>Category<strong id="sim-class"></strong></div>
+  </div>
+  <p id="hint"></p>
+  <div class="row"><button class="reset" id="reset"><i data-icon="reset"></i>Reset to forecast</button><button class="primary" id="done">Done</button></div>
+</dialog>
+<script>const data = /*DATA*/;</script>
+<script>/*SCRIPT*/</script>
+</body></html>
